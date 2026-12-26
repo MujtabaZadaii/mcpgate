@@ -12,8 +12,27 @@ jobs:
   check-test-build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout repository (SHA-256 compatible)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          TARGET_SHA: ${{ github.sha }}
+          REPO_URL: https://github.com/${{ github.repository }}.git
+        run: |
+          set -euo pipefail
+          AUTH=$(printf "x-access-token:%s" "$GH_TOKEN" | base64 -w0)
+          AUTH_HEADER="AUTHORIZATION: basic ${AUTH}"
+          git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" clone --no-checkout --depth=1 "$REPO_URL" .
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            if ! git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" fetch --depth=1 origin "refs/pull/${PR_NUMBER}/merge"; then
+              git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" fetch --depth=1 origin "refs/pull/${PR_NUMBER}/head"
+            fi
+            git checkout --detach FETCH_HEAD
+          else
+            git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" fetch --depth=1 origin "$TARGET_SHA" || true
+            git checkout --detach "$TARGET_SHA"
+          fi
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
