@@ -1,0 +1,46 @@
+name: Publish Package
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-github-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (SHA-256 compatible)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ github.sha }}
+          REPO_URL: https://github.com/${{ github.repository }}.git
+        run: |
+          set -euo pipefail
+          AUTH=$(printf "x-access-token:%s" "$GH_TOKEN" | base64 -w0)
+          AUTH_HEADER="AUTHORIZATION: basic ${AUTH}"
+          git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" clone --no-checkout --depth=1 "$REPO_URL" .
+          git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" fetch --depth=1 origin "$TARGET_SHA" || true
+          git checkout --detach "$TARGET_SHA"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: "@mujtabazadaii"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Publish to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish
