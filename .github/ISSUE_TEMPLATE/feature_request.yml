@@ -1,0 +1,19 @@
+name: Feature or rule proposal
+description: Suggest a new deterministic scan rule, CLI flag, or playground improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or gap
+      description: What MCP tool-definition threat or workflow gap does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: For scan rules, include a synthetic example that should match and a benign example that should not.
+    validations:
+      required: true
+

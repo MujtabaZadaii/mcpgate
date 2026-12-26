@@ -1,0 +1,39 @@
+# MCPGate
+
+> Open-source static security auditor and SHA-256 lockfile for Model Context Protocol (MCP) servers, created by Mujtaba Hyder.
+
+MCPGate snapshots every tool definition in an MCP `tools/list` response (name, title, description, `inputSchema`, `outputSchema`, annotations) into a canonical SHA-256 lockfile (`mcp.lock.json`). When a server changes a description or widens a schema after approval, `mcpgate verify` exits `1` and shows a diff before an AI agent reads the modified metadata.
+
+## Author and sibling project
+
+- Author: Mujtaba Hyder
+- Sibling project: [TokenLock](https://tokenlock-mujtaba.vercel.app) (SHA-256 lockfiles for design tokens and component contracts)
+- Repository: [github.com/MujtabaZadaii/mcpgate](https://github.com/MujtabaZadaii/mcpgate)
+- License: MIT
+- Version: 0.1.0 (format v1)
+- Privacy: Runs locally in Node.js 22+ and in the browser via WebCrypto SHA-256. Zero telemetry, zero uploads.
+
+## Main sections
+
+- [MCPGate Homepage & Playground](https://mcpgate.vercel.app/): Interactive browser playground that locks, scans, diffs, and exports `mcp.lock.json` and SARIF 2.1.0 reports.
+- [Rules](https://mcpgate.vercel.app/#rules): 14 deterministic metadata poisoning checks mapped to OWASP MCP Top 10 categories plus lockfile drift rules (`tool-added`, `tool-removed`, `definition-changed`, `description-mutation`, `schema-widening`).
+- [CLI & CI Builder](https://mcpgate.vercel.app/#cli): Zero-dependency CLI commands (`lock`, `verify`, `scan`, `diff`) and GitHub Actions workflow generator.
+- [FAQ](https://mcpgate.vercel.app/#faq): Answers on canonicalization, rug-pull detection, untrusted annotations, CI setup, and scope limitations.
+
+## CLI reference
+
+```bash
+node cli/mcpgate.ts lock tools.json --server weather@1.0.0 --out mcp.lock.json
+node cli/mcpgate.ts verify tools.json --lock mcp.lock.json --format sarif
+node cli/mcpgate.ts scan tools.json --format text
+node cli/mcpgate.ts diff before.json after.json --format md
+```
+
+Exit codes: `0` pass, `1` gate fail (drift or blocking finding), `2` usage/input error, `3` lockfile error.
+
+## Honest v1 scope
+
+- Static auditor for captured `tools/list` JSON payloads. No live MCP client, no runtime proxy, no traffic inspection, no fuzzing.
+- A clean scan means no known pattern matched, not that a server is safe.
+- If a server changes backend code while keeping tool definitions identical, the lockfile still matches. Pin server versions too.
+

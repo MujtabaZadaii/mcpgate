@@ -1,0 +1,54 @@
+{
+  "name": "mcpgate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open-source static MCP server security auditor and SHA-256 rug-pull lockfile (mcp.lock.json).",
+  "author": "Mujtaba Hyder",
+  "license": "MIT",
+  "homepage": "https://mcpgate.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MujtabaZadaii/mcpgate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MujtabaZadaii/mcpgate/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "security",
+    "lockfile",
+    "sha256",
+    "tool-poisoning",
+    "rug-pull",
+    "sarif",
+    "owasp",
+    "ai-agents",
+    "ci-cd"
+  ],
+  "bin": {
+    "mcpgate": "./cli/mcpgate.ts"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test tests/*.test.ts",
+    "cli": "node cli/mcpgate.ts"
+  },
+  "dependencies": {
+    "astro": "^5.0.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.180.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

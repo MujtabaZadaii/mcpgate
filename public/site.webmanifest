@@ -1,0 +1,17 @@
+{
+  "name": "MCPGate",
+  "short_name": "MCPGate",
+  "description": "MCP server security auditor and SHA-256 rug-pull lockfile by Mujtaba Hyder.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#181715",
+  "theme_color": "#181715",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23181715'/%3E%3Crect x='8' y='8' width='12' height='48' fill='%23e8e8e3'/%3E%3Crect x='44' y='8' width='12' height='48' fill='%23e8e8e3'/%3E%3Crect x='8' y='8' width='48' height='10' fill='%23e8e8e3'/%3E%3Crect x='20' y='29' width='24' height='8' fill='%23bfb21a'/%3E%3C/svg%3E",
+      "sizes": "64x64",
+      "type": "image/svg+xml"
+    }
+  ]
+}
+

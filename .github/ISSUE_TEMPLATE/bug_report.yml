@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a CLI bug, hash mismatch, scan false negative/positive, or playground issue.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Paste the CLI command or minimal synthetic tools/list JSON (no real secrets).
+      placeholder: |
+        node cli/mcpgate.ts scan tools.json
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: Node v22.x / OS / Browser
+    validations:
+      required: true
+

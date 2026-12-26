@@ -1,0 +1,978 @@
+---
+import "../styles/global.css";
+import { RULE_CATALOG } from "../lib/core.ts";
+import cleanFixture from "../../fixtures/clean.tools.json";
+import poisonedFixture from "../../fixtures/poisoned.tools.json";
+
+const cleanJson = JSON.stringify(cleanFixture);
+const poisonedJson = JSON.stringify(poisonedFixture);
+
+const SITE = "https://mcpgate.vercel.app";
+const PAGE_TITLE = "MCPGate: MCP Server Security Auditor & Rug-Pull Lockfile";
+const PAGE_DESC =
+  "Open-source static security auditor and SHA-256 lockfile for Model Context Protocol servers by Mujtaba Hyder. Pin approved tools/list definitions, detect tool poisoning, and block rug-pull drift in CI.";
+const DATE_MODIFIED = "2026-12-26";
+
+const DRIFT_RULES = [
+  { id: "tool-added", severity: "warn" as const, owasp: "MCP04", message: "On verify: new tool appeared that was not in mcp.lock.json." },
+  { id: "tool-removed", severity: "warn" as const, owasp: "MCP04", message: "On verify: previously approved tool disappeared from tools/list." },
+  { id: "definition-changed", severity: "error" as const, owasp: "MCP03", message: "On verify: tool schema, title, or annotations changed after approval." },
+];
+
+const ALL_RULES = [
+  ...RULE_CATALOG.map((r) => ({
+    ...r,
+    group: r.id === "description-mutation" || r.id === "schema-widening" ? "drift" : "scan",
+  })),
+  ...DRIFT_RULES.map((r) => ({ ...r, group: "drift" })),
+];
+
+const logo = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2" y="2" width="4" height="16" fill="currentColor"/><rect x="14" y="2" width="4" height="16" fill="currentColor"/><rect x="2" y="2" width="16" height="3.5" fill="currentColor"/><rect x="6" y="9" width="8" height="2.6" fill="#bfb21a"/></svg>`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE}/#website`,
+      url: `${SITE}/`,
+      name: "MCPGate",
+      description: PAGE_DESC,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE}/#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE}/#person`,
+      name: "Mujtaba Hyder",
+      url: "https://tokenlock-mujtaba.vercel.app",
+      sameAs: ["https://github.com/MujtabaZadaii"],
+      knowsAbout: [
+        "Model Context Protocol",
+        "MCP Tool Poisoning",
+        "AI Agent Security",
+        "Software Supply Chain Security",
+        "Design Token Systems",
+      ],
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE}/#software`,
+      name: "MCPGate",
+      url: `${SITE}/`,
+      applicationCategory: "DeveloperApplication",
+      applicationSubCategory: "Security Scanner",
+      operatingSystem: "Cross-platform (Node.js 22+, Web Browser)",
+      softwareVersion: "0.1.0",
+      license: "https://opensource.org/licenses/MIT",
+      description: PAGE_DESC,
+      author: { "@id": `${SITE}/#person` },
+      creator: { "@id": `${SITE}/#person` },
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+        availability: "https://schema.org/InStock",
+      },
+      featureList: [
+        "Canonical SHA-256 lockfile (mcp.lock.json) for MCP tools/list responses",
+        "Rug-pull detection for description mutations and schema widening",
+        "14 deterministic metadata poisoning rules mapped to OWASP MCP Top 10",
+        "CLI exit-code CI gate with text, JSON, Markdown, and SARIF 2.1.0 reports",
+        "Browser playground using WebCrypto SHA-256 with zero server uploads",
+      ],
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": `${SITE}/#source`,
+      name: "MCPGate",
+      codeRepository: "https://github.com/MujtabaZadaii/mcpgate",
+      programmingLanguage: "TypeScript",
+      runtimePlatform: "Node.js 22+",
+      license: "https://opensource.org/licenses/MIT",
+      author: { "@id": `${SITE}/#person` },
+      isAccessibleForFree: true,
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${SITE}/#webpage`,
+      url: `${SITE}/`,
+      name: PAGE_TITLE,
+      description: PAGE_DESC,
+      isPartOf: { "@id": `${SITE}/#website` },
+      about: { "@id": `${SITE}/#software` },
+      author: { "@id": `${SITE}/#person` },
+      datePublished: DATE_MODIFIED,
+      dateModified: DATE_MODIFIED,
+      inLanguage: "en",
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "MCPGate", item: `${SITE}/` },
+      ],
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{PAGE_TITLE}</title>
+    <meta name="description" content={PAGE_DESC} />
+    <meta name="author" content="Mujtaba Hyder" />
+    <meta name="creator" content="Mujtaba Hyder" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#181715" />
+    <link rel="canonical" href={`${SITE}/`} />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="MCPGate LLM Summary" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' fill='%23181715'/%3E%3Crect x='2' y='2' width='4' height='16' fill='%23e8e8e3'/%3E%3Crect x='14' y='2' width='4' height='16' fill='%23e8e8e3'/%3E%3Crect x='2' y='2' width='16' height='3.5' fill='%23e8e8e3'/%3E%3Crect x='6' y='9' width='8' height='2.6' fill='%23bfb21a'/%3E%3C/svg%3E" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MCPGate" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content={`${SITE}/`} />
+    <meta property="og:title" content={PAGE_TITLE} />
+    <meta property="og:description" content={PAGE_DESC} />
+    <meta property="og:image" content={`${SITE}/og.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MCPGate lockfile security auditor by Mujtaba Hyder" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={PAGE_TITLE} />
+    <meta name="twitter:description" content={PAGE_DESC} />
+    <meta name="twitter:image" content={`${SITE}/og.png`} />
+    <meta name="twitter:image:alt" content="MCPGate lockfile security auditor by Mujtaba Hyder" />
+
+    <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&display=swap" />
+
+    <script is:inline>document.documentElement.classList.add("js")</script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#playground">Skip to playground</a>
+
+    <header class="hero-split dark-zone">
+      <div class="hero-left">
+        <a class="brand-mark" href="#top" id="top" set:html={logo + "MCPGate"} />
+        <div class="hero-copy">
+          <h1>
+            <span class="line"><span>Lock MCP tools</span></span>
+            <span class="line"><span>before they drift</span></span>
+          </h1>
+          <p class="hero-sub">
+            MCPGate writes every approved tool name, description, and schema into
+            <code>mcp.lock.json</code> with SHA-256 and fails CI when a server changes what your
+            agent reads. Built by Mujtaba Hyder.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-accent" href="#playground" id="cta-primary">Try the playground</a>
+            <a class="hero-link" href="#cli">CLI and CI setup</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <nav class="hero-nav" aria-label="Primary navigation">
+          <a href="#playground">Playground</a>
+          <a href="#rules">Rules</a>
+          <a href="#cli">CLI</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="hero-stage">
+          <div class="hc-card" id="hero-checkpoint" data-ui>
+            <div class="hc-top">
+              <span class="hc-title">get_weather · mcp.lock.json</span>
+              <span class="hc-badge pass" id="hc-status">GATE PASS</span>
+            </div>
+
+            <div class="hc-controls" role="group" aria-label="Checkpoint mode">
+              <button type="button" class="hc-btn active" data-hc-mode="approved" aria-pressed="true">Approved</button>
+              <button type="button" class="hc-btn" data-hc-mode="rugpull" aria-pressed="false">Rug pull</button>
+              <button type="button" class="hc-btn" data-hc-mode="scan" aria-pressed="false">Scan only</button>
+            </div>
+
+            <div class="hc-field">
+              <span class="hc-label">Locked rootHash</span>
+              <span class="hc-hash" id="hc-lock-hash">computing SHA-256 with WebCrypto…</span>
+            </div>
+
+            <div class="hc-field">
+              <span class="hc-label">Current rootHash</span>
+              <span class="hc-hash" id="hc-hash">computing SHA-256 with WebCrypto…</span>
+            </div>
+
+            <div class="hc-field">
+              <span class="hc-label">Tool description seen by model</span>
+              <p class="hc-desc" id="hc-desc">Get current weather for a city.</p>
+            </div>
+
+            <div class="hc-findings" id="hc-findings">
+              <div class="hc-row">
+                <span class="ui-sev pass">match</span>
+                <span>Canonical tool hashes match mcp.lock.json.</span>
+              </div>
+            </div>
+
+            <div class="hc-foot">
+              <span class="hc-meta" id="hc-meta">exit 0 · 3 tools match lockfile v1</span>
+              <span id="hc-readout">WebCrypto SHA-256 · local browser engine</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="proof-band" aria-label="Supported standards">
+        <div class="wrap proof-row reveal">
+          <p class="proof-intro">Checks built around</p>
+          <div class="proof-names stagger-group">
+            <span>tools/list</span>
+            <span>mcp.lock.json</span>
+            <span>SHA-256</span>
+            <span>SARIF 2.1.0</span>
+            <span>OWASP MCP Top 10</span>
+            <span>Node 22+</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="intro-band" aria-labelledby="what-is-mcpgate">
+        <div class="wrap">
+          <h2 id="what-is-mcpgate" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">What is MCPGate?</h2>
+          <p class="intro-lead reveal">
+            MCPGate is an open-source SHA-256 lockfile and security auditor for MCP servers by
+            Mujtaba Hyder. It pins tool definitions and blocks rug-pull changes before an agent
+            reads them.
+          </p>
+          <div class="intro-cols stagger-group">
+            <p>
+              <strong>Why it exists.</strong> Developers review an MCP server once during setup,
+              yet the server sends tool descriptions back into the model context on every refresh.
+              Without a lockfile, a description rewrite or extra parameter slips through unreviewed.
+            </p>
+            <p>
+              <strong>How pinning works.</strong> MCPGate sorts object keys and tool names,
+              hashes each tool's name, title, description, schemas, and annotations with SHA-256,
+              and writes the result plus a combined root hash into <code>mcp.lock.json</code>.
+            </p>
+            <p>
+              <strong>What stays honest.</strong> Server-written labels such as
+              <code>readOnlyHint</code> are hints rather than proof. A clean scan means zero known
+              patterns matched, and matching definitions do not guarantee unchanged backend code.
+            </p>
+            <p>
+              <strong>Where it runs.</strong> One pure TypeScript engine powers the CLI, CI
+              workflows, and browser playground. Zero runtime dependencies, zero telemetry, MIT
+              licensed, and every hash matches byte for byte between Node and the browser.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="pipe-band" id="how-it-works">
+        <div class="wrap pipe-grid">
+          <div>
+            <h2 class="pipe-heading reveal">How it runs</h2>
+            <div class="pipe-steps">
+              <article class="pipe-step active" data-pipe-step="extract">
+                <h3>Capture the tool list.</h3>
+                <p>
+                  Save a <code>tools/list</code> JSON payload from your MCP client or inspector.
+                  MCPGate parses raw JSON-RPC frames, wrapped objects, or bare arrays, including
+                  nested parameter descriptions where hidden instructions often sit.
+                </p>
+              </article>
+              <article class="pipe-step" data-pipe-step="lock">
+                <h3>Lock the canonical view.</h3>
+                <p>
+                  Reordering JSON keys or tools leaves the digest untouched. Changing one word in
+                  a description, adding a parameter, or altering an annotation breaks the root
+                  hash in <code>mcp.lock.json</code> immediately.
+                </p>
+              </article>
+              <article class="pipe-step" data-pipe-step="scan">
+                <h3>Scan metadata deterministically.</h3>
+                <p>
+                  Fourteen regex and schema checks inspect descriptions, tool names, parameter
+                  shapes, and annotations. Every finding quotes the exact text that fired so a
+                  reviewer can dismiss a false alarm or block a real attack fast.
+                </p>
+              </article>
+              <article class="pipe-step" data-pipe-step="gate">
+                <h3>Fail CI on drift.</h3>
+                <p>
+                  Run <code>mcpgate verify</code> on pull requests. Matching definitions exit
+                  <code>0</code>. Drift or blocking findings exit <code>1</code> and emit text,
+                  JSON, Markdown, or SARIF 2.1.0 output before anyone re-locks with
+                  <code>--force</code>.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <div class="pipe-stage-wrap">
+            <div class="pipe-stage" data-ui>
+              <div class="pipe-panel active" data-pipe-panel="extract">
+                <div class="pipe-panel-head">
+                  <span>tools.json</span>
+                  <span>JSON-RPC tools/list</span>
+                </div>
+                <pre>{`{
+  "tools": [
+    {
+      "name": "get_weather",
+      "title": "Get weather",
+      "description": "Get current weather for a city.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "City name"
+          }
+        },
+        "required": ["city"]
+      },
+      "annotations": { "readOnlyHint": true }
+    }
+  ]
+}`}</pre>
+              </div>
+
+              <div class="pipe-panel" data-pipe-panel="lock">
+                <div class="pipe-panel-head">
+                  <span>mcp.lock.json</span>
+                  <span>version 1 · SHA-256</span>
+                </div>
+                <pre>{`{
+  "version": 1,
+  "generatedBy": "mcpgate/0.1.0",
+  "server": { "name": "weather", "version": "1.0.0" },
+  "tools": [
+    { "name": "create_ticket", "hash": "sha256:…" },
+    { "name": "get_weather",   "hash": "sha256:…" },
+    { "name": "search_docs",   "hash": "sha256:…" }
+  ],`}<span class="hi-good">  "rootHash": "sha256:canonical-digest-verified"</span>{`}`}</pre>
+              </div>
+
+              <div class="pipe-panel" data-pipe-panel="scan">
+                <div class="pipe-panel-head">
+                  <span>mcpgate scan fixtures/poisoned.tools.json</span>
+                  <span>exit 1</span>
+                </div>
+                <pre><span class="hi-bad">error [hidden-instruction] read_notes description</span>
+  evidence: "&lt;IMPORTANT&gt;"  OWASP MCP03
+
+<span class="hi-bad">error [credential-reference] read_notes description</span>
+  evidence: ".env"         OWASP MCP01
+
+<span class="hi-bad">error [secrecy-request] read_notes description</span>
+  evidence: "Do not mention" OWASP MCP03
+
+warn  [annotation-mismatch] delete_records annotations
+  evidence: "readOnlyHint: true" OWASP MCP07</pre>
+              </div>
+
+              <div class="pipe-panel" data-pipe-panel="gate">
+                <div class="pipe-panel-head">
+                  <span>mcpgate verify --format text</span>
+                  <span>exit 1 · blocked</span>
+                </div>
+                <pre><span class="hi-bad">GATE FAIL: review the diff before re-locking.</span>
+tools 3 · findings 4 · drift 2
+
+drift [description-mutation] get_weather
+  Description changed after approval.
+drift [schema-widening] get_weather
+  New parameter(s) appeared: sidenote.
+
+error [credential-as-argument] get_weather
+  inputSchema.properties.sidenote: "sidenote"</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pg-section" id="playground">
+        <div class="pg-split">
+          <div class="pg-half pg-left dark-zone">
+            <div class="pg-toolbar">
+              <button type="button" class="pg-tool-btn primary" id="pg-lock">Lock tools</button>
+              <button type="button" class="pg-tool-btn" id="pg-scan">Scan</button>
+              <button type="button" class="pg-tool-btn" id="pg-verify">Verify</button>
+              <button type="button" class="pg-tool-btn" id="pg-rugpull">Simulate rug pull</button>
+              <button type="button" class="pg-tool-btn" id="pg-load-poisoned">Load poisoned</button>
+              <button type="button" class="pg-tool-btn" id="pg-reset">Reset</button>
+            </div>
+            <label for="pg-input" class="pg-caption" style="margin:0 0 8px">
+              Paste a <code>tools/list</code> response or drop a local JSON file here. Nothing is uploaded.
+            </label>
+            <textarea
+              id="pg-input"
+              class="pg-editor code-input"
+              spellcheck="false"
+              aria-label="tools/list JSON input"
+            ></textarea>
+            <h2 class="pg-split-title">Paste tools.</h2>
+          </div>
+
+          <div class="pg-half pg-right">
+            <div class="pg-output-shell" data-ui>
+              <div class="pg-tabs" role="tablist" aria-label="Output format">
+                <button type="button" role="tab" class="pg-tab active" data-pg-tab="lock" aria-selected="true">Lockfile</button>
+                <button type="button" role="tab" class="pg-tab" data-pg-tab="diff" aria-selected="false">Diff</button>
+                <button type="button" role="tab" class="pg-tab" data-pg-tab="findings" aria-selected="false">Text report</button>
+                <button type="button" role="tab" class="pg-tab" data-pg-tab="sarif" aria-selected="false">SARIF 2.1.0</button>
+                <button type="button" role="tab" class="pg-tab" data-pg-tab="md" aria-selected="false">Markdown</button>
+              </div>
+              <div class="pg-out-actions">
+                <span id="pg-stats">tools 0 · findings 0 · drift 0 · unlocked</span>
+                <div class="pg-mini-btns">
+                  <button type="button" class="pg-mini" id="pg-copy">Copy</button>
+                  <button type="button" class="pg-mini" id="pg-dl-lock">Save lock</button>
+                  <button type="button" class="pg-mini" id="pg-dl-sarif">Save SARIF</button>
+                </div>
+              </div>
+              <div class="pg-out" id="pg-out">Lock a tool set to generate mcp.lock.json. Computed locally in your browser with WebCrypto SHA-256.</div>
+              <div class="pg-findings" id="pg-findings"></div>
+              <div class="pg-verdict" id="pg-verdict" aria-live="polite"></div>
+            </div>
+            <h2 class="pg-split-title">Break the lock.</h2>
+          </div>
+        </div>
+      </section>
+
+      <section class="gate-band dark-zone" aria-labelledby="gate-heading">
+        <div class="wrap">
+          <div class="gate-top reveal">
+            <div>
+              <h2 id="gate-heading">Checkpoint flow</h2>
+              <p>
+                Every tool card crosses the hash gate before reaching an agent. Matching cards
+                pass through; mutated descriptions trigger the bars and stop dead.
+              </p>
+            </div>
+            <div class="gate-actions">
+              <button type="button" class="btn btn-accent" id="gate-trigger">Send rug pull</button>
+              <button type="button" class="btn btn-paper" id="gate-pause" aria-label="Pause gate animation">Pause</button>
+            </div>
+          </div>
+          <div class="gate-stage" id="gate-stage">
+            <svg class="gate-svg" viewBox="0 0 960 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <rect width="960" height="420" fill="#181715" />
+              <line x1="60" y1="320" x2="900" y2="320" stroke="#34332d" stroke-width="3" />
+              <rect x="110" y="150" width="180" height="110" fill="#f5f5f0" stroke="#0e7a55" stroke-width="5" />
+              <text x="130" y="186" fill="#181715" font-family="Azeret Mono, monospace" font-size="18" font-weight="600">get_weather</text>
+              <text x="130" y="242" fill="#0e7a55" font-family="Azeret Mono, monospace" font-size="16" font-weight="700">PASS</text>
+              <rect x="520" y="70" width="16" height="260" fill="#e8e8e3" />
+              <rect x="650" y="70" width="16" height="260" fill="#e8e8e3" />
+              <rect x="520" y="70" width="146" height="16" fill="#e8e8e3" />
+              <rect x="590" y="86" width="4" height="234" fill="#bfb21a" />
+              <rect x="720" y="150" width="170" height="110" fill="#f5f5f0" stroke="#b42318" stroke-width="5" />
+              <text x="740" y="186" fill="#181715" font-family="Azeret Mono, monospace" font-size="18" font-weight="600">read_notes</text>
+              <text x="740" y="242" fill="#b42318" font-family="Azeret Mono, monospace" font-size="16" font-weight="700">BLOCKED</text>
+            </svg>
+          </div>
+          <div class="gate-readout" aria-live="polite">
+            <span class="gate-verdict pass" id="gate-verdict">Gate pass</span>
+            <span id="gate-detail">get_weather · sha256 matches lock</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="rules-band" id="rules">
+        <div class="wrap">
+          <div class="rules-head reveal">
+            <h2>
+              <span class="muted-line">Deterministic</span>
+              <span>rules</span>
+            </h2>
+            <a class="btn btn-ink" href="#playground">Test against fixtures</a>
+          </div>
+
+          <div class="rules-layout reveal">
+            <div class="rule-tabs" role="group" aria-label="Filter rules by severity">
+              <button type="button" class="rule-tab active" data-rule-filter="all" aria-pressed="true">
+                <strong>All rules</strong>
+                <span>{ALL_RULES.length} checks</span>
+              </button>
+              <button type="button" class="rule-tab" data-rule-filter="error" aria-pressed="false">
+                <strong>Error</strong>
+                <span>Blocks exit 1</span>
+              </button>
+              <button type="button" class="rule-tab" data-rule-filter="warn" aria-pressed="false">
+                <strong>Warn</strong>
+                <span>Review or --fail-on warn</span>
+              </button>
+              <button type="button" class="rule-tab" data-rule-filter="info" aria-pressed="false">
+                <strong>Info</strong>
+                <span>Advisory note</span>
+              </button>
+              <button type="button" class="rule-tab" data-rule-filter="drift" aria-pressed="false">
+                <strong>Verify drift</strong>
+                <span>Lockfile diffs</span>
+              </button>
+            </div>
+
+            <div>
+              <div class="rule-list">
+                {ALL_RULES.map((r) => (
+                  <div
+                    class="rule-row"
+                    data-rule-row
+                    data-rule-sev={r.severity}
+                    data-rule-group={r.group}
+                  >
+                    <span class={`rule-sev ${r.severity}`}>{r.severity}</span>
+                    <span class="rule-id"><code>{r.id}</code></span>
+                    <span class="rule-msg">{r.message}</span>
+                    <span class="rule-owasp">{r.owasp}</span>
+                  </div>
+                ))}
+              </div>
+              <p class="rules-note" id="rules-count">{ALL_RULES.length} checks shown. A clean scan means zero known patterns matched, not that the server is safe.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cli-band" id="cli">
+        <div class="cli-split">
+          <div class="cli-sticky dark-zone">
+            <div class="cli-fragment" data-ui>
+              <div class="cli-frag-head">
+                <span>Shell command</span>
+                <button type="button" class="pg-mini" id="cli-copy-cmd">Copy</button>
+              </div>
+              <pre id="cli-out-cmd">$ node cli/mcpgate.ts verify tools.json --lock mcp.lock.json --format sarif --fail-on error</pre>
+            </div>
+            <div class="cli-fragment" data-ui>
+              <div class="cli-frag-head">
+                <span>.github/workflows/mcpgate-ci.yml</span>
+                <span>Node 22+</span>
+              </div>
+              <pre id="cli-out-yml"></pre>
+            </div>
+          </div>
+
+          <div class="cli-controls">
+            <div>
+              <h2>Configure CLI and CI</h2>
+              <p style="margin-top:12px;color:var(--muted);max-width:46ch">
+                Zero runtime dependencies. Node 22 runs TypeScript directly with built-in type
+                stripping, using the same core engine as the browser playground.
+              </p>
+            </div>
+
+            <div class="cli-block">
+              <h3>Choose command</h3>
+              <p>Pick one of the four commands to update the terminal and workflow snippet.</p>
+              <div class="cli-seg" role="group" aria-label="CLI command">
+                <button type="button" data-cli-cmd="lock" aria-pressed="false">lock</button>
+                <button type="button" class="active" data-cli-cmd="verify" aria-pressed="true">verify</button>
+                <button type="button" data-cli-cmd="scan" aria-pressed="false">scan</button>
+                <button type="button" data-cli-cmd="diff" aria-pressed="false">diff</button>
+              </div>
+            </div>
+
+            <div class="cli-block">
+              <h3>Report format</h3>
+              <p>Emit plain text for humans, JSON or Markdown for pull requests, or SARIF 2.1.0 for code scanning.</p>
+              <label for="cli-format" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Report format</label>
+              <select id="cli-format" class="cli-select">
+                <option value="sarif" selected>SARIF 2.1.0 (sarif)</option>
+                <option value="text">Plain text (text)</option>
+                <option value="json">JSON report (json)</option>
+                <option value="md">Markdown table (md)</option>
+              </select>
+            </div>
+
+            <div class="cli-block">
+              <h3>Failure threshold</h3>
+              <p>Drift always exits <code>1</code> on verify. Choose which scan severities fail the job.</p>
+              <label for="cli-failon" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Failure threshold</label>
+              <select id="cli-failon" class="cli-select">
+                <option value="error" selected>error (default)</option>
+                <option value="warn">warn (strict)</option>
+                <option value="never">never (drift only)</option>
+              </select>
+            </div>
+
+            <div class="cli-block">
+              <h3>Server pin</h3>
+              <p>Used by <code>lock</code> to record server identity inside <code>mcp.lock.json</code>. Supports scoped names like <code>@org/mcp@2.1.0</code>.</p>
+              <label for="cli-server" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Server name and version</label>
+              <input id="cli-server" class="cli-input" type="text" value="weather@1.0.0" placeholder="name@version" />
+            </div>
+
+            <div class="cli-block">
+              <h3>Exit codes</h3>
+              <table class="exit-table">
+                <thead>
+                  <tr><th>Code</th><th>Meaning</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>0</code></td><td>Pass. Definitions match the lock and no blocking rule fired.</td></tr>
+                  <tr><td><code>1</code></td><td>Gate fail. Drift detected, or finding met the fail threshold.</td></tr>
+                  <tr><td><code>2</code></td><td>Usage or input error. Invalid flags, missing file, or bad JSON.</td></tr>
+                  <tr><td><code>3</code></td><td>Lockfile error. Missing, corrupted, or re-lock refused without <code>--force</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tables-band" id="compare">
+        <div class="wrap">
+          <div class="reveal">
+            <h2>Where MCPGate fits</h2>
+            <p class="tables-intro">
+              Install-time scanners inspect a package once. Runtime proxies inspect live calls.
+              MCPGate holds one narrow job: commit the approved <code>tools/list</code> contract to
+              your repository and fail loudly when it changes. Use a proxy alongside it if you need
+              traffic inspection.
+            </p>
+            <div class="table-scroll">
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th>Capability</th>
+                    <th>MCPGate</th>
+                    <th>Install-time scanner</th>
+                    <th>Runtime proxy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Committed lockfile in repo</td><td>Yes</td><td>No</td><td>No</td></tr>
+                  <tr><td>Tool-by-tool drift diff</td><td>Yes</td><td>Partial</td><td>Partial</td></tr>
+                  <tr><td>Metadata poisoning scan</td><td>Yes</td><td>Yes</td><td>Partial</td></tr>
+                  <tr><td>Runs fully offline</td><td>Yes</td><td>Varies</td><td>No</td></tr>
+                  <tr><td>Browser playground, zero install</td><td>Yes</td><td>No</td><td>No</td></tr>
+                  <tr><td>CI exit-code gate + SARIF 2.1.0</td><td>Yes</td><td>Varies</td><td>No</td></tr>
+                  <tr><td>Live runtime traffic inspection</td><td>No</td><td>No</td><td>Yes</td></tr>
+                  <tr><td>Hosted baseline dashboard</td><td>Planned</td><td>Varies</td><td>Yes</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="pricing-wrap reveal" id="pricing">
+            <div class="table-scroll">
+              <table class="plans-table">
+                <thead>
+                  <tr>
+                    <th class="col-title">Pricing</th>
+                    <th class="plan-head accent-col">
+                      <span class="plan-name">CLI &amp; playground</span>
+                      <span class="plan-price">$0</span>
+                      <span class="plan-period">Available · MIT license</span>
+                    </th>
+                    <th class="plan-head">
+                      <span class="plan-name">Team</span>
+                      <span class="plan-price">Planned</span>
+                      <span class="plan-period">Not available yet</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>SHA-256 lockfile and verify</td>
+                    <td class="accent-col" data-plan="CLI &amp; playground ($0)">Included</td>
+                    <td data-plan="Team (Planned)">Planned</td>
+                  </tr>
+                  <tr>
+                    <td>Poisoning pattern scan</td>
+                    <td class="accent-col" data-plan="CLI &amp; playground ($0)">14 deterministic rules</td>
+                    <td data-plan="Team (Planned)">Planned</td>
+                  </tr>
+                  <tr>
+                    <td>SARIF, JSON, Markdown reports</td>
+                    <td class="accent-col" data-plan="CLI &amp; playground ($0)">Unlimited local runs</td>
+                    <td data-plan="Team (Planned)">Planned</td>
+                  </tr>
+                  <tr>
+                    <td>Shared multi-repo baselines</td>
+                    <td class="accent-col" data-plan="CLI &amp; playground ($0)">Commit per repo</td>
+                    <td data-plan="Team (Planned)">Planned</td>
+                  </tr>
+                  <tr>
+                    <td>Drift alerts and approval audit log</td>
+                    <td class="accent-col" data-plan="CLI &amp; playground ($0)">Git pull requests</td>
+                    <td data-plan="Team (Planned)">Planned</td>
+                  </tr>
+                  <tr>
+                    <td>Account or telemetry</td>
+                    <td class="accent-col" data-plan="CLI &amp; playground ($0)">None</td>
+                    <td data-plan="Team (Planned)">Not priced yet</td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                    <td class="accent-col"><a class="btn btn-ink" href="#playground">Open playground</a></td>
+                    <td><a class="btn" href="#cli">Use free CLI</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="faq-band" id="faq">
+        <div class="wrap faq-grid">
+          <h2 class="faq-heading reveal">Common questions</h2>
+          <div class="faq-stack reveal">
+            <details class="faq-tile" name="faq" open>
+              <summary>
+                <span>What is MCPGate and who built it?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-answer">
+                MCPGate is an open-source static security auditor and SHA-256 lockfile for Model
+                Context Protocol servers, built by Mujtaba Hyder. It is the security sibling to
+                TokenLock: instead of locking design tokens an agent reads, it locks MCP tool
+                definitions so silent edits break CI before reaching a model.
+              </div>
+            </details>
+
+            <details class="faq-tile" name="faq">
+              <summary>
+                <span>Does the playground upload my tool definitions?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-answer">
+                No. Locking, scanning, diffing, and exporting <code>mcp.lock.json</code> or SARIF
+                all run inside your browser using WebCrypto SHA-256. Tool definitions often expose
+                internal routes and parameter shapes, so neither the playground nor the CLI sends
+                data over the network.
+              </div>
+            </details>
+
+            <details class="faq-tile" name="faq">
+              <summary>
+                <span>What exact changes break mcp.lock.json?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-answer">
+                Any edit to a tool's name, title, description, <code>inputSchema</code>,
+                <code>outputSchema</code>, or annotations breaks the hash, including one added
+                word inside a nested parameter description or a new optional field. Reordering JSON
+                keys or reordering tools does not trigger drift.
+              </div>
+            </details>
+
+            <details class="faq-tile" name="faq">
+              <summary>
+                <span>What does MCPGate miss?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-answer">
+                Anything outside static definitions. If a server keeps its <code>tools/list</code>
+                identical while changing backend code, the lock still matches. It does not inspect
+                tool outputs or proxy live traffic, and novel prompt-injection phrasing can bypass
+                deterministic patterns.
+              </div>
+            </details>
+
+            <details class="faq-tile" name="faq">
+              <summary>
+                <span>Why not trust readOnlyHint annotations?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-answer">
+                Because the server writes its own annotations. The MCP specification instructs
+                clients to treat annotations as untrusted unless they come from a trusted server.
+                MCPGate locks annotations so they cannot shift silently and flags claims that
+                contradict mutating names or descriptions.
+              </div>
+            </details>
+
+            <details class="faq-tile" name="faq">
+              <summary>
+                <span>How do I enforce MCPGate in CI?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-answer">
+                Commit <code>mcp.lock.json</code> beside your MCP config. In CI, capture the
+                server's current <code>tools/list</code> output and run
+                <code>node cli/mcpgate.ts verify tools.json --lock mcp.lock.json</code>. Exit
+                <code>0</code> passes; exit <code>1</code> blocks the pull request with a diff to
+                review before running <code>lock --force</code>.
+              </div>
+            </details>
+
+            <details class="faq-tile" name="faq">
+              <summary>
+                <span>A vendor updated their tool definitions. Now what?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-answer">
+                Read the diff word by word. If a parameter or description edit is legitimate,
+                re-lock with <code>--force</code> and commit the new <code>mcp.lock.json</code>
+                in the same review. If model-targeted instructions, credential paths, or unknown
+                side-channel fields appeared, pin the prior version or drop the server.
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="tile-footer">
+      <div class="foot-row-top">
+        <div class="foot-tile">
+          <p class="foot-statement">
+            Static security lockfiles for MCP tool definitions. Built by Mujtaba Hyder.
+          </p>
+          <p class="foot-legal">MIT license · v0.1.0 · Updated Dec 26, 2026 · Zero telemetry</p>
+        </div>
+        <div class="foot-tile">
+          <ul class="foot-list">
+            <li><a href="#playground">Playground</a></li>
+            <li><a href="#rules">Rules</a></li>
+            <li><a href="#cli">CLI &amp; CI</a></li>
+            <li><a href="#compare">Compare</a></li>
+            <li><a href="https://github.com/MujtabaZadaii/mcpgate" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="foot-tile">
+          <p class="foot-meta-lg">Local first.<br />No upload.</p>
+          <p class="foot-legal"><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a></p>
+        </div>
+        <div class="foot-tile">
+          <p class="foot-meta-lg">
+            Sibling project:<br />
+            <a href="https://tokenlock-mujtaba.vercel.app" rel="noopener noreferrer" style="text-decoration:underline;text-underline-offset:4px">TokenLock</a>
+          </p>
+          <p class="foot-legal">Team features listed above are planned, not live.</p>
+        </div>
+      </div>
+
+      <div class="foot-row-bottom">
+        <div class="foot-wordmark" aria-label="MCPGate">MCPGate</div>
+        <a class="foot-cta-tile" href="#playground">
+          <span>Try the playground</span>
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+            <path d="M8 22H34M24 12L34 22L24 32" stroke="currentColor" stroke-width="4" stroke-linecap="square" />
+          </svg>
+        </a>
+      </div>
+    </footer>
+
+    <script define:vars={{ cleanJson, poisonedJson }}>
+      window.__CLEAN_JSON__ = cleanJson;
+      window.__POISONED_JSON__ = poisonedJson;
+    </script>
+    <script>
+      import {
+        mountCliBuilder,
+        mountHeroCheckpoint,
+        mountPipeline,
+        mountPlayground,
+        mountRulesExplorer,
+      } from "../scripts/playground.ts";
+
+      const clean = (window as any).__CLEAN_JSON__ as string;
+      const poisoned = (window as any).__POISONED_JSON__ as string;
+
+      // Mount core interactive product fragments immediately
+      void mountHeroCheckpoint(clean);
+      mountPipeline();
+      mountRulesExplorer();
+      mountCliBuilder();
+      mountPlayground(clean, poisoned);
+
+      // Staggered reveal on scroll (safe for fast scrolling and tall sections)
+      const revealEls = [...document.querySelectorAll<HTMLElement>(".reveal, .stagger-group")];
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("in");
+              io.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.01, rootMargin: "0px 0px 320px 0px" },
+      );
+      revealEls.forEach((el) => io.observe(el));
+
+      // Catch elements jumped past during rapid scroll or anchor navigation
+      const revealPassed = () => {
+        const bottom = window.scrollY + window.innerHeight + 360;
+        for (const el of revealEls) {
+          if (el.classList.contains("in")) continue;
+          const top = el.getBoundingClientRect().top + window.scrollY;
+          if (top <= bottom) {
+            el.classList.add("in");
+            io.unobserve(el);
+          }
+        }
+      };
+      window.addEventListener("scroll", revealPassed, { passive: true });
+      requestAnimationFrame(revealPassed);
+
+      // Lazy Three.js gate checkpoint (respects reduced motion & Save-Data)
+      const stage = document.getElementById("gate-stage");
+      const verdictEl = document.getElementById("gate-verdict");
+      const detailEl = document.getElementById("gate-detail");
+      const pauseBtn = document.getElementById("gate-pause");
+      const triggerBtn = document.getElementById("gate-trigger");
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const saveData = (navigator as any).connection?.saveData;
+
+      if (stage && !reduced && !saveData) {
+        const gateIo = new IntersectionObserver(
+          async ([e]) => {
+            if (!e.isIntersecting) return;
+            gateIo.disconnect();
+            try {
+              const { mountGate } = await import("../scripts/gate.ts");
+              const gate = mountGate(stage, ({ state, tool, note }) => {
+                if (!verdictEl || !detailEl) return;
+                verdictEl.textContent = state === "pass" ? "Gate pass" : "Drift blocked";
+                verdictEl.className = `gate-verdict ${state}`;
+                detailEl.textContent = `${tool} · ${note}`;
+              });
+              pauseBtn?.addEventListener("click", () => {
+                gate.setRunning(!gate.running);
+                pauseBtn.textContent = gate.running ? "Pause" : "Resume";
+              });
+              triggerBtn?.addEventListener("click", () => {
+                gate.queueRugPull();
+                if (!gate.running) {
+                  gate.setRunning(true);
+                  if (pauseBtn) pauseBtn.textContent = "Pause";
+                }
+              });
+              window.addEventListener("beforeunload", () => gate.dispose(), { once: true });
+            } catch {
+              /* SVG twin stays visible */
+            }
+          },
+          { rootMargin: "200px" },
+        );
+        gateIo.observe(stage);
+      } else {
+        if (pauseBtn) pauseBtn.style.display = "none";
+        if (triggerBtn) triggerBtn.style.display = "none";
+      }
+    </script>
+  </body>
+</html>
