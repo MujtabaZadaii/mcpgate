@@ -39,5 +39,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://mcpgate.vercel.app/sitemap.xml
-
+Sitemap: https://mcpgate.mujtabahyder.cv/sitemap.xml

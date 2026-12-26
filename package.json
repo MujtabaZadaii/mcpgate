@@ -5,7 +5,7 @@
   "description": "Open-source static MCP server security auditor and SHA-256 rug-pull lockfile (mcp.lock.json).",
   "author": "Mujtaba Hyder",
   "license": "MIT",
-  "homepage": "https://mcpgate.vercel.app",
+  "homepage": "https://mcpgate.mujtabahyder.cv",
   "repository": {
     "type": "git",
     "url": "https://github.com/MujtabaZadaii/mcpgate.git"

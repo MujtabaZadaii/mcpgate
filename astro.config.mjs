@@ -1,2 +1,2 @@
 import { defineConfig } from "astro/config";
-export default defineConfig({ site: "https://mcpgate.vercel.app" });
+export default defineConfig({ site: "https://mcpgate.mujtabahyder.cv" });

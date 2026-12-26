@@ -2,9 +2,20 @@
 
 **Lock MCP tools before they drift.**
 
+**Live site & browser playground:** https://mcpgate.mujtabahyder.cv/ · **GitHub:** https://github.com/MujtabaZadaii/mcpgate
+
 Open-source static security auditor and SHA-256 lockfile for Model Context Protocol (MCP) servers, built by **Mujtaba Hyder**. Sibling of [TokenLock](https://tokenlock-mujtaba.vercel.app): lockfiles for the contracts AI agents read.
 
 MCPGate snapshots every tool an MCP server exposes (names, titles, descriptions, input/output schemas, and annotations) into `mcp.lock.json`. When a server changes a description or widens a schema after approval, `verify` fails CI and shows the diff before your agent reads it.
+
+## Install via GitHub Packages
+
+Published as `@mujtabazadaii/mcpgate` on GitHub Packages:
+
+```bash
+echo "@mujtabazadaii:registry=https://npm.pkg.github.com" >> .npmrc
+npm install -D @mujtabazadaii/mcpgate
+```
 
 ## Quick start
 

@@ -4,21 +4,26 @@
 
 MCPGate snapshots every tool definition in an MCP `tools/list` response (name, title, description, `inputSchema`, `outputSchema`, annotations) into a canonical SHA-256 lockfile (`mcp.lock.json`). When a server changes a description or widens a schema after approval, `mcpgate verify` exits `1` and shows a diff before an AI agent reads the modified metadata.
 
-## Author and sibling project
+## Author, website, and package
 
 - Author: Mujtaba Hyder
+- Live site & browser playground: [https://mcpgate.mujtabahyder.cv/](https://mcpgate.mujtabahyder.cv/)
+- Repository: [https://github.com/MujtabaZadaii/mcpgate](https://github.com/MujtabaZadaii/mcpgate)
+- Package: `@mujtabazadaii/mcpgate` on GitHub Packages (`https://npm.pkg.github.com`)
 - Sibling project: [TokenLock](https://tokenlock-mujtaba.vercel.app) (SHA-256 lockfiles for design tokens and component contracts)
-- Repository: [github.com/MujtabaZadaii/mcpgate](https://github.com/MujtabaZadaii/mcpgate)
 - License: MIT
-- Version: 0.1.0 (format v1)
+- Version: 0.1.0 (lockfile format v1)
+- Last updated: 2026-12-26
 - Privacy: Runs locally in Node.js 22+ and in the browser via WebCrypto SHA-256. Zero telemetry, zero uploads.
 
 ## Main sections
 
-- [MCPGate Homepage & Playground](https://mcpgate.vercel.app/): Interactive browser playground that locks, scans, diffs, and exports `mcp.lock.json` and SARIF 2.1.0 reports.
-- [Rules](https://mcpgate.vercel.app/#rules): 14 deterministic metadata poisoning checks mapped to OWASP MCP Top 10 categories plus lockfile drift rules (`tool-added`, `tool-removed`, `definition-changed`, `description-mutation`, `schema-widening`).
-- [CLI & CI Builder](https://mcpgate.vercel.app/#cli): Zero-dependency CLI commands (`lock`, `verify`, `scan`, `diff`) and GitHub Actions workflow generator.
-- [FAQ](https://mcpgate.vercel.app/#faq): Answers on canonicalization, rug-pull detection, untrusted annotations, CI setup, and scope limitations.
+- [MCPGate Homepage & Playground](https://mcpgate.mujtabahyder.cv/): Interactive browser playground that locks, scans, diffs, and exports `mcp.lock.json` and SARIF 2.1.0 reports.
+- [How It Runs](https://mcpgate.mujtabahyder.cv/#how-it-works): Four-step pipeline (extract `tools/list`, canonical SHA-256 lock, deterministic metadata scan, CI gate).
+- [Rules](https://mcpgate.mujtabahyder.cv/#rules): 14 deterministic metadata poisoning checks mapped to OWASP MCP Top 10 categories plus lockfile drift rules (`tool-added`, `tool-removed`, `definition-changed`, `description-mutation`, `schema-widening`).
+- [CLI & CI Builder](https://mcpgate.mujtabahyder.cv/#cli): Zero-dependency CLI commands (`lock`, `verify`, `scan`, `diff`) and GitHub Actions workflow generator.
+- [Comparison](https://mcpgate.mujtabahyder.cv/#compare): Honest comparison between committed lockfiles, install-time scanners, and runtime proxies.
+- [FAQ](https://mcpgate.mujtabahyder.cv/#faq): Answers on canonicalization, rug-pull detection, untrusted annotations, CI setup, and scope limitations.
 
 ## CLI reference
 
@@ -31,9 +36,26 @@ node cli/mcpgate.ts diff before.json after.json --format md
 
 Exit codes: `0` pass, `1` gate fail (drift or blocking finding), `2` usage/input error, `3` lockfile error.
 
+## Key security facts (OWASP MCP Top 10 alignment)
+
+- MCP01 (Token/Credential Mismanagement): `credential-reference`, `credential-as-argument`
+- MCP02 (Privilege Escalation / Open Schemas): `open-schema`, `schema-widening`
+- MCP03 (Tool Poisoning): `hidden-instruction`, `secrecy-request`, `tool-shadowing`, `invisible-unicode`, `description-mutation`, `definition-changed`
+- MCP04 (Supply Chain / Tool Drift): `tool-added`, `tool-removed`
+- MCP05 (Command / Injection Surface): `unbounded-input`
+- MCP06 (Untrusted External Instructions): `external-url-in-description`
+- MCP07 (Untrusted Annotations): `annotation-mismatch`
+- MCP09 (Invalid Tool Naming): `invalid-tool-name`
+- MCP10 (Exfiltration): `exfiltration-shape`
+
+## Primary standards referenced
+
+- Model Context Protocol specification (`tools/list` and untrusted annotation guidance): https://modelcontextprotocol.io/
+- OWASP MCP Top 10: https://owasp.org/
+- SARIF 2.1.0 specification: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
+
 ## Honest v1 scope
 
 - Static auditor for captured `tools/list` JSON payloads. No live MCP client, no runtime proxy, no traffic inspection, no fuzzing.
 - A clean scan means no known pattern matched, not that a server is safe.
 - If a server changes backend code while keeping tool definitions identical, the lockfile still matches. Pin server versions too.
-

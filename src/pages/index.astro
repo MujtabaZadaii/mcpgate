@@ -7,10 +7,11 @@ import poisonedFixture from "../../fixtures/poisoned.tools.json";
 const cleanJson = JSON.stringify(cleanFixture);
 const poisonedJson = JSON.stringify(poisonedFixture);
 
-const SITE = "https://mcpgate.vercel.app";
+const SITE = "https://mcpgate.mujtabahyder.cv";
+const REPO = "https://github.com/MujtabaZadaii/mcpgate";
 const PAGE_TITLE = "MCPGate: MCP Server Security Auditor & Rug-Pull Lockfile";
 const PAGE_DESC =
-  "Open-source static security auditor and SHA-256 lockfile for Model Context Protocol servers by Mujtaba Hyder. Pin approved tools/list definitions, detect tool poisoning, and block rug-pull drift in CI.";
+  "Open-source static security auditor and SHA-256 lockfile for Model Context Protocol (MCP) servers by Mujtaba Hyder. Pin tools/list definitions in mcp.lock.json, detect tool poisoning, and block rug-pull drift in CI.";
 const DATE_MODIFIED = "2026-12-26";
 
 const DRIFT_RULES = [
@@ -46,7 +47,10 @@ const jsonLd = {
       "@id": `${SITE}/#person`,
       name: "Mujtaba Hyder",
       url: "https://tokenlock-mujtaba.vercel.app",
-      sameAs: ["https://github.com/MujtabaZadaii"],
+      sameAs: [
+        "https://github.com/MujtabaZadaii",
+        "https://tokenlock-mujtaba.vercel.app",
+      ],
       knowsAbout: [
         "Model Context Protocol",
         "MCP Tool Poisoning",
@@ -56,18 +60,40 @@ const jsonLd = {
       ],
     },
     {
+      "@type": "ImageObject",
+      "@id": `${SITE}/#og-image`,
+      url: `${SITE}/og.png`,
+      width: 1200,
+      height: 630,
+      caption: "MCPGate lockfile security auditor and rug-pull detector by Mujtaba Hyder",
+    },
+    {
       "@type": "SoftwareApplication",
       "@id": `${SITE}/#software`,
       name: "MCPGate",
+      alternateName: "@mujtabazadaii/mcpgate",
       url: `${SITE}/`,
+      downloadUrl: `${REPO}/releases/tag/v0.1.0`,
+      softwareHelp: `${REPO}#readme`,
+      screenshot: { "@id": `${SITE}/#og-image` },
+      sameAs: [
+        REPO,
+        `${REPO}/pkgs/npm/mcpgate`,
+      ],
       applicationCategory: "DeveloperApplication",
       applicationSubCategory: "Security Scanner",
       operatingSystem: "Cross-platform (Node.js 22+, Web Browser)",
       softwareVersion: "0.1.0",
+      datePublished: DATE_MODIFIED,
+      dateModified: DATE_MODIFIED,
       license: "https://opensource.org/licenses/MIT",
       description: PAGE_DESC,
       author: { "@id": `${SITE}/#person` },
       creator: { "@id": `${SITE}/#person` },
+      publisher: { "@id": `${SITE}/#person` },
+      isAccessibleForFree: true,
+      keywords:
+        "MCP security, Model Context Protocol, MCP tool poisoning, rug-pull detection, mcp.lock.json, SHA-256 lockfile, OWASP MCP Top 10, SARIF 2.1.0, AI agent security",
       offers: {
         "@type": "Offer",
         price: "0",
@@ -86,7 +112,8 @@ const jsonLd = {
       "@type": "SoftwareSourceCode",
       "@id": `${SITE}/#source`,
       name: "MCPGate",
-      codeRepository: "https://github.com/MujtabaZadaii/mcpgate",
+      codeRepository: REPO,
+      targetProduct: { "@id": `${SITE}/#software` },
       programmingLanguage: "TypeScript",
       runtimePlatform: "Node.js 22+",
       license: "https://opensource.org/licenses/MIT",
@@ -101,10 +128,15 @@ const jsonLd = {
       description: PAGE_DESC,
       isPartOf: { "@id": `${SITE}/#website` },
       about: { "@id": `${SITE}/#software` },
+      primaryImageOfPage: { "@id": `${SITE}/#og-image` },
       author: { "@id": `${SITE}/#person` },
       datePublished: DATE_MODIFIED,
       dateModified: DATE_MODIFIED,
       inLanguage: "en",
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: [".intro-lead", ".hero-sub"],
+      },
     },
     {
       "@type": "BreadcrumbList",
@@ -125,9 +157,12 @@ const jsonLd = {
     <meta name="description" content={PAGE_DESC} />
     <meta name="author" content="Mujtaba Hyder" />
     <meta name="creator" content="Mujtaba Hyder" />
+    <meta name="publisher" content="Mujtaba Hyder" />
+    <meta name="google-site-verification" content="rPInUFiql4XpovMmaXL5aLypXFjepq5DIgs36U6iEC0" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#181715" />
     <link rel="canonical" href={`${SITE}/`} />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="MCPGate LLM Summary" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' fill='%23181715'/%3E%3Crect x='2' y='2' width='4' height='16' fill='%23e8e8e3'/%3E%3Crect x='14' y='2' width='4' height='16' fill='%23e8e8e3'/%3E%3Crect x='2' y='2' width='16' height='3.5' fill='%23e8e8e3'/%3E%3Crect x='6' y='9' width='8' height='2.6' fill='%23bfb21a'/%3E%3C/svg%3E" />
@@ -139,6 +174,8 @@ const jsonLd = {
     <meta property="og:title" content={PAGE_TITLE} />
     <meta property="og:description" content={PAGE_DESC} />
     <meta property="og:image" content={`${SITE}/og.png`} />
+    <meta property="og:image:secure_url" content={`${SITE}/og.png`} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="MCPGate lockfile security auditor by Mujtaba Hyder" />
@@ -148,6 +185,7 @@ const jsonLd = {
     <meta name="twitter:description" content={PAGE_DESC} />
     <meta name="twitter:image" content={`${SITE}/og.png`} />
     <meta name="twitter:image:alt" content="MCPGate lockfile security auditor by Mujtaba Hyder" />
+    <meta name="twitter:url" content={`${SITE}/`} />
 
     <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -795,10 +833,11 @@ error [credential-as-argument] get_weather
                 <span class="faq-plus" aria-hidden="true"></span>
               </summary>
               <div class="faq-answer">
-                Because the server writes its own annotations. The MCP specification instructs
-                clients to treat annotations as untrusted unless they come from a trusted server.
-                MCPGate locks annotations so they cannot shift silently and flags claims that
-                contradict mutating names or descriptions.
+                Because the server writes its own annotations. The
+                <a href="https://modelcontextprotocol.io/" rel="noopener noreferrer" style="text-decoration:underline;text-underline-offset:4px">MCP specification</a>
+                instructs clients to treat annotations as untrusted unless they come from a trusted
+                server. MCPGate locks annotations so they cannot shift silently and flags claims
+                that contradict mutating names or descriptions.
               </div>
             </details>
 
